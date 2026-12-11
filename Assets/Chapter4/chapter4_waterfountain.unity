@@ -354,7 +354,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a00f608067063d419f2442e8f0cd340, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 5
+  maxHealth: 10
+  invulnerableSeconds: 1.2
 --- !u!114 &65940785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1633,6 +1634,98 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &1072153574
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1072153579}
+  - component: {fileID: 1072153578}
+  - component: {fileID: 1072153577}
+  - component: {fileID: 1072153576}
+  - component: {fileID: 1072153575}
+  m_Layer: 0
+  m_Name: HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1072153575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072153574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cb367800c73593439d240c4d8791e1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chapter4HUD
+  playerHealth: {fileID: 0}
+  spawner: {fileID: 0}
+  bossHealth: {fileID: 0}
+  bossName: LUCIA
+--- !u!114 &1072153576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072153574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6773af93ccc203a419067d854e840b48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chapter4Atmosphere
+  dustCount: 24
+  vignetteStrength: 0.55
+  flickerEvery: {x: 6, y: 14}
+--- !u!114 &1072153577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072153574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632cf66a34b63aa49876a1496f6fa53c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterCompleteScreen
+  title: CHAPTER 4 COMPLETE
+  subtitle: "Deadwood Institute \u2014 The Water Fountain Cleared!"
+--- !u!114 &1072153578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072153574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d7b3fbc72b0493468ac74a4c99bf9ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameOverScreen
+--- !u!4 &1072153579
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072153574}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 20.88584, y: 1.45973, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1221298731
 GameObject:
   m_ObjectHideFlags: 0
@@ -1965,52 +2058,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 4, y: 20}
   m_EdgeRadius: 0
---- !u!1 &1873879929
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1873879930}
-  - component: {fileID: 1873879931}
-  m_Layer: 0
-  m_Name: EnemyCounter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1873879930
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1873879929}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.20823, y: 1.30639, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1873879931
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1873879929}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4422933cdc7883d41acd3f825cc6c786, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyCounterUI
-  spawner: {fileID: 206426581}
-  fontSize: 44
 --- !u!1 &1925700629
 GameObject:
   m_ObjectHideFlags: 0
@@ -2214,9 +2261,7 @@ MonoBehaviour:
   luciaHumanPortrait: {fileID: 21300000, guid: a5e0ed42d5e0b6d42a178e086c251793, type: 3}
   luciaGhoulPortrait: {fileID: 21300000, guid: ab2097db69266f2409d62cd1d43a3257, type: 3}
   charactersPerSecond: 45
-  portraitHeight: 0.8
-  portraitBottom: 0.12
-  portraitSideMargin: 0.05
+  hintText: '[Press SPACE]'
 --- !u!4 &2058474932
 Transform:
   m_ObjectHideFlags: 0
@@ -2248,7 +2293,7 @@ SceneRoots:
   - {fileID: 1860788679}
   - {fileID: 1053058522}
   - {fileID: 2058474932}
-  - {fileID: 1873879930}
   - {fileID: 1026705086}
   - {fileID: 1221298733}
   - {fileID: 936160164}
+  - {fileID: 1072153579}
