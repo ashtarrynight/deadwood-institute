@@ -1295,6 +1295,7 @@ GameObject:
   - component: {fileID: 936160168}
   - component: {fileID: 936160167}
   - component: {fileID: 936160166}
+  - component: {fileID: 936160169}
   m_Layer: 0
   m_Name: Portrait_Lucia_Ghoul
   m_TagString: Untagged
@@ -1353,7 +1354,7 @@ SpriteRenderer:
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: ab2097db69266f2409d62cd1d43a3257, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 5.51, y: 10}
@@ -1405,7 +1406,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LuciaBoss
   humanForm: {fileID: 1221298734}
-  artFacesRight: 0
+  artFacesRight: 1
+  autoSizeCollider: 1
+  colliderSize: {x: 2.2, y: 5.8}
+  colliderOffset: {x: 0, y: 2.9}
   walkSpeed: 3
   levelLeft: -9.6
   levelRight: 48
@@ -1500,6 +1504,45 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.5045455, y: 4.5454545}
   m_EdgeRadius: 0
+--- !u!114 &936160169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936160162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65d18494a1b40c1428dc03fc602043cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LuciaAnimator
+  walkFrames:
+  - {fileID: 568275288741475322, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: 284398253770448285, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: 177534202640093275, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: -2225068491016940472, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: -3725731705496724882, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: -3926188120617771250, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  - {fileID: -2762512201814934052, guid: b305c87d64efb990f4a143cdb3f55963, type: 3}
+  swipeFrames:
+  - {fileID: 2124641560886640189, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: -1900743723495573660, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: -3245830744087464116, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: 1523681976360489955, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: -2075231188953779604, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: -4576992251049106569, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  - {fileID: 1310737852518853435, guid: ead8a34b476618303322ac5b1c0119cd, type: 3}
+  rushFrames:
+  - {fileID: 2621745684015395231, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  - {fileID: -3154068965056189521, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  - {fileID: 2722182882383187039, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  - {fileID: 1604334459739831099, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  - {fileID: 3940556427898662880, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  - {fileID: 2734226732071405825, guid: 89ca9588e60df1020a6a001839566658, type: 3}
+  walkFps: 9
+  swipeFps: 10
+  rushFps: 12
+  strikeFrame: 4
 --- !u!1 &1026705085
 GameObject:
   m_ObjectHideFlags: 0
