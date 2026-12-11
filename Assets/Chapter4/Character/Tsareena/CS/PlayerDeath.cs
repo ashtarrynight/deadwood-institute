@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Attach to the Player. Plays her death animation, then restarts the level.
+// Attach to the Player. Plays her death animation, then shows the Game Over screen (or restarts if there isn't one).
 [RequireComponent(typeof(SpriteRenderer))]
 public class PlayerDeath : MonoBehaviour
 {
@@ -52,6 +52,8 @@ public class PlayerDeath : MonoBehaviour
         }
 
         yield return new WaitForSeconds(restartDelay);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        if (GameOverScreen.Instance != null) GameOverScreen.Instance.Show();
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

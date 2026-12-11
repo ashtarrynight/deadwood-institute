@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -6,9 +7,18 @@ public class Health : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 3;
 
+    // Seconds of protection after a hit. Set about 1.2 on the Player, leave 0 on enemies.
+    [SerializeField] private float invulnerableSeconds = 0f;
+
     private int current;
+    private float safeUntil;
 
     public bool IsDead => current <= 0;
+    public int CurrentHealth => current;
+    public int MaxHealth => maxHealth;
+
+    // The HUD listens to this to flash the screen. The number is how much damage was taken.
+    public event Action<int> Damaged;
 
     private void Awake()
     {
@@ -18,15 +28,29 @@ public class Health : MonoBehaviour
     public void TakeDamage(int amount)
     {
         if (IsDead) return;
+        if (Time.time < safeUntil) return;
+        if (invulnerableSeconds > 0f) safeUntil = Time.time + invulnerableSeconds;
 
-        current -= amount;
-        Debug.Log(name + " health: " + current);
+        current = Mathf.Max(0, current - amount);
 
         // Only the player has HurtFlash, so only she flashes red.
         if (TryGetComponent(out HurtFlash flash)) flash.Flash();
 
         bool isPlayer = GetComponent<PlayerMovement>() != null;
         bool hasMinionAnimator = TryGetComponent(out MinionAnimator minion);
+
+        // Floating number and sparks.
+        if (isPlayer)
+        {
+            HitPopups.ShowText(transform.position + Vector3.up * 5.2f, "-" + amount, new Color(1f, 0.25f, 0.25f), 1.1f);
+        }
+        else
+        {
+            HitPopups.ShowText(transform.position + Vector3.up * 5f, "-" + amount, new Color(1f, 0.85f, 0.35f), 0.9f);
+            HitPopups.SpawnSparks(transform.position + Vector3.up * 2.5f, new Color(0.75f, 0.15f, 0.2f), current > 0 ? 6 : 10);
+        }
+
+        Damaged?.Invoke(amount);
 
         if (current > 0)
         {
