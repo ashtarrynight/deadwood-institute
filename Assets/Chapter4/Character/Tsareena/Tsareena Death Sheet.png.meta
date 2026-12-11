@@ -1,0 +1,511 @@
+fileFormatVersion: 2
+guid: 9f74723a74b13c842b037daa720d3876
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -349755621321301334
+    second: Tsareena Death Sheet_0
+  - first:
+      213: -5112405304146470052
+    second: Tsareena Death Sheet_1
+  - first:
+      213: 2772805217777367339
+    second: Tsareena Death Sheet_2
+  - first:
+      213: 3380810217661824138
+    second: Tsareena Death Sheet_3
+  - first:
+      213: -2198846096177752050
+    second: Tsareena Death Sheet_4
+  - first:
+      213: -3941064650102805001
+    second: Tsareena Death Sheet_5
+  - first:
+      213: -3108748621094470531
+    second: Tsareena Death Sheet_6
+  - first:
+      213: 7615340555197695659
+    second: Tsareena Death Sheet_7
+  - first:
+      213: -4980878784606890539
+    second: Tsareena Death Sheet_8
+  - first:
+      213: 4656489471810833407
+    second: Tsareena Death Sheet_9
+  - first:
+      213: 8861451887938284792
+    second: Tsareena Death Sheet_10
+  - first:
+      213: 8931867852874396334
+    second: Tsareena Death Sheet_11
+  - first:
+      213: -2987671958872907400
+    second: Tsareena Death Sheet_12
+  - first:
+      213: 5820876789048269011
+    second: Tsareena Death Sheet_13
+  - first:
+      213: -1394436867715565387
+    second: Tsareena Death Sheet_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 88
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1024
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa2a2f09d1b652bf0800000000000000
+      internalID: -349755621321301334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 1024
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5bd68a66761d09b0800000000000000
+      internalID: -5112405304146470052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 1024
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2938f497abfa7620800000000000000
+      internalID: 2772805217777367339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 2880
+        y: 1024
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8c7ebc0bfc0bee20800000000000000
+      internalID: 3380810217661824138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_4
+      rect:
+        serializedVersion: 2
+        x: 3840
+        y: 1024
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e08129120212c71e0800000000000000
+      internalID: -2198846096177752050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fde5c5d4968e49c0800000000000000
+      internalID: -3941064650102805001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_6
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 512
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7cbda799918bd4d0800000000000000
+      internalID: -3108748621094470531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 512
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba64f2c13ef1fa960800000000000000
+      internalID: 7615340555197695659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 2880
+        y: 512
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d51a3e922d50eab0800000000000000
+      internalID: -4980878784606890539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_9
+      rect:
+        serializedVersion: 2
+        x: 3840
+        y: 512
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffb81a3e08c2f9040800000000000000
+      internalID: 4656489471810833407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fca6c6ca833afa70800000000000000
+      internalID: 8861451887938284792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea23f473d7e54fb70800000000000000
+      internalID: 8931867852874396334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 0
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8712cf9ce28a986d0800000000000000
+      internalID: -2987671958872907400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_13
+      rect:
+        serializedVersion: 2
+        x: 2880
+        y: 0
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d8d98c6998e7c050800000000000000
+      internalID: 5820876789048269011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tsareena Death Sheet_14
+      rect:
+        serializedVersion: 2
+        x: 3840
+        y: 0
+        width: 960
+        height: 512
+      alignment: 9
+      pivot: {x: 0.625, y: 0.032}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b8fa1e8e07f5ace0800000000000000
+      internalID: -1394436867715565387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 79699a80223f89c4284d09ae5ea31b1e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":960.0,"y":512.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.625,"y":0.03200000151991844},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Tsareena Death Sheet_0: -349755621321301334
+      Tsareena Death Sheet_1: -5112405304146470052
+      Tsareena Death Sheet_10: 8861451887938284792
+      Tsareena Death Sheet_11: 8931867852874396334
+      Tsareena Death Sheet_12: -2987671958872907400
+      Tsareena Death Sheet_13: 5820876789048269011
+      Tsareena Death Sheet_14: -1394436867715565387
+      Tsareena Death Sheet_2: 2772805217777367339
+      Tsareena Death Sheet_3: 3380810217661824138
+      Tsareena Death Sheet_4: -2198846096177752050
+      Tsareena Death Sheet_5: -3941064650102805001
+      Tsareena Death Sheet_6: -3108748621094470531
+      Tsareena Death Sheet_7: 7615340555197695659
+      Tsareena Death Sheet_8: -4980878784606890539
+      Tsareena Death Sheet_9: 4656489471810833407
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
