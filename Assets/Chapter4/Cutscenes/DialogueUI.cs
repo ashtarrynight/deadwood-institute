@@ -33,20 +33,18 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private Sprite luciaGhoulPortrait;
 
     [Header("Look")]
-    [SerializeField] private float charactersPerSecond = 45f;
-    [SerializeField] private float portraitHeight = 0.8f;        // fraction of the screen height
-    [SerializeField] private float portraitBottom = 0.12f;       // how far up from the bottom they stand
-    [SerializeField] private float portraitSideMargin = 0.05f;   // gap from the screen edge
+    [SerializeField] private float charactersPerSecond = 45f;   // 0 = show the whole line at once
+    [SerializeField] private string hintText = "[Press SPACE]";
 
-    private static readonly Color Dim = new Color(0.4f, 0.4f, 0.45f, 1f);
+    private static readonly Color PanelColor = new Color(0.05f, 0.05f, 0.08f, 0.93f);
+    private static readonly Color PanelOutline = new Color(0.55f, 0.14f, 0.16f, 0.65f);
+    private static readonly Color SpeakerGold = new Color(1f, 0.82f, 0.4f, 1f);
 
     private GameObject root;
-    private Image leftPortrait;
-    private Image rightPortrait;
-    private Image arrow;
-    private GameObject nameTag;
+    private Image portrait;
     private Text nameText;
     private Text bodyText;
+    private Text hint;
 
     // The game stays frozen while anything holds it. Dialogues and cutscenes both hold.
     private int holds;
@@ -157,59 +155,39 @@ public class DialogueUI : MonoBehaviour
         Hold();
         root.SetActive(true);
 
-        // Work out who is in this conversation so only their portraits show.
-        bool useLeft = false;
-        Sprite firstRight = null;
         foreach (DialogueLine line in lines)
         {
-            if (line.speaker == Speaker.Tsareena) useLeft = true;
-            if (IsLucia(line.speaker) && firstRight == null) firstRight = PortraitFor(line.speaker);
-        }
+            // One portrait inside the box, always the person who is talking.
+            Sprite face = PortraitFor(line.speaker);
+            portrait.gameObject.SetActive(face != null);
+            portrait.sprite = face;
 
-        ShowPortrait(leftPortrait, useLeft ? tsareenaPortrait : null, true);
-        ShowPortrait(rightPortrait, firstRight, false);
-
-        foreach (DialogueLine line in lines)
-        {
-            // Left side is Tsareena, right side is Lucia in whichever form is speaking.
-            bool leftTalks = line.speaker == Speaker.Tsareena;
-            bool rightTalks = IsLucia(line.speaker);
-
-            if (rightTalks) ShowPortrait(rightPortrait, PortraitFor(line.speaker), false);
-            leftPortrait.color = leftTalks ? Color.white : Dim;
-            rightPortrait.color = rightTalks ? Color.white : Dim;
-
-            nameTag.SetActive(line.speaker != Speaker.Narrator);
-            nameText.text = NameOf(line.speaker);
+            nameText.text = NameOf(line.speaker).ToUpperInvariant();
             bodyText.color = line.speaker == Speaker.Narrator
-                ? new Color(0.72f, 0.74f, 0.8f)
-                : new Color(0.96f, 0.94f, 0.9f);
+                ? new Color(0.78f, 0.8f, 0.86f)
+                : Color.white;
             bodyText.text = "";
-            arrow.enabled = false;
+            hint.enabled = false;
 
             string text = line.text ?? "";
-            float shown = 0f;
-            while ((int)shown < text.Length)
+            if (charactersPerSecond > 0f)
             {
-                shown += charactersPerSecond * Time.unscaledDeltaTime;
-                bodyText.text = text.Substring(0, Mathf.Min(text.Length, (int)shown));
+                float shown = 0f;
+                while ((int)shown < text.Length)
+                {
+                    shown += charactersPerSecond * Time.unscaledDeltaTime;
+                    bodyText.text = text.Substring(0, Mathf.Min(text.Length, (int)shown));
 
-                if (AdvancePressed()) break;   // pressing during typing shows the whole line
-                yield return null;
+                    if (AdvancePressed()) break;   // pressing during typing shows the whole line
+                    yield return null;
+                }
             }
 
             bodyText.text = text;
             yield return null;   // so the same key press doesn't also skip to the next line
 
-            // Wait for the player, with a little bobbing arrow.
-            arrow.enabled = true;
-            float t = 0f;
-            while (!AdvancePressed())
-            {
-                t += Time.unscaledDeltaTime;
-                arrow.rectTransform.anchoredPosition = new Vector2(-50f, 44f + Mathf.Sin(t * 6f) * 6f);
-                yield return null;
-            }
+            hint.enabled = true;
+            while (!AdvancePressed()) yield return null;
             yield return null;
         }
 
@@ -255,31 +233,7 @@ public class DialogueUI : MonoBehaviour
         }
     }
 
-    // ---------- Building the box ----------
-
-    private void ShowPortrait(Image image, Sprite sprite, bool left)
-    {
-        if (sprite == null)
-        {
-            image.gameObject.SetActive(false);
-            return;
-        }
-
-        image.gameObject.SetActive(true);
-        image.sprite = sprite;
-
-        // The screen is laid out as 1920 x 1080 units.
-        float height = 1080f * portraitHeight;
-        float width = height * sprite.rect.width / sprite.rect.height;
-        RectTransform rt = image.rectTransform;
-        rt.sizeDelta = new Vector2(width, height);
-
-        float x = 1920f * portraitSideMargin;
-        float y = 1080f * portraitBottom;
-        rt.anchorMin = rt.anchorMax = new Vector2(left ? 0f : 1f, 0f);
-        rt.pivot = new Vector2(left ? 0f : 1f, 0f);
-        rt.anchoredPosition = new Vector2(left ? x : -x, y);
-    }
+    // ---------- Building the box (same look as the group's dialogue panel) ----------
 
     private void Build()
     {
@@ -287,47 +241,44 @@ public class DialogueUI : MonoBehaviour
         canvas.transform.SetParent(transform, false);
         root = canvas.gameObject;
 
-        // Portraits are made first so the box draws in front of them.
-        leftPortrait = UIBuilder.CreateImage("LeftPortrait", root.transform, Color.white);
-        rightPortrait = UIBuilder.CreateImage("RightPortrait", root.transform, Color.white);
-        leftPortrait.preserveAspect = true;
-        rightPortrait.preserveAspect = true;
+        // The panel: dark box along the bottom, 8% to 92% across, 4% to 32% up.
+        Image panel = UIBuilder.CreateImage("DialoguePanel", root.transform, PanelColor);
+        RectTransform panelRt = panel.rectTransform;
+        panelRt.anchorMin = new Vector2(0.08f, 0.04f);
+        panelRt.anchorMax = new Vector2(0.92f, 0.32f);
+        panelRt.offsetMin = Vector2.zero;
+        panelRt.offsetMax = Vector2.zero;
+        Outline outline = panel.gameObject.AddComponent<Outline>();
+        outline.effectColor = PanelOutline;
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
 
-        Color accent = new Color(0.5f, 0.08f, 0.1f, 1f);
+        // Speaker portrait on the left, inside the box.
+        portrait = UIBuilder.CreateImage("DialoguePortrait", panel.transform, Color.white);
+        portrait.preserveAspect = true;
+        SetAnchors(portrait.rectTransform, new Vector2(0.02f, 0.1f), new Vector2(0.16f, 0.9f), Vector2.zero, Vector2.zero);
 
-        Image border = UIBuilder.CreateImage("BoxBorder", root.transform, accent);
-        RectTransform borderRt = border.rectTransform;
-        borderRt.anchorMin = borderRt.anchorMax = new Vector2(0.5f, 0f);
-        borderRt.pivot = new Vector2(0.5f, 0f);
-        borderRt.sizeDelta = new Vector2(1560f, 276f);
-        borderRt.anchoredPosition = new Vector2(0f, 34f);
+        // Speaker name (gold, bold, capitals).
+        nameText = UIBuilder.CreateText("SpeakerText", panel.transform, 36, TextAnchor.UpperLeft, SpeakerGold);
+        nameText.fontStyle = FontStyle.Bold;
+        SetAnchors(nameText.rectTransform, new Vector2(0.18f, 0.70f), new Vector2(0.98f, 1f), Vector2.zero, new Vector2(0f, -12f));
 
-        Image box = UIBuilder.CreateImage("Box", border.transform, new Color(0.07f, 0.07f, 0.09f, 0.95f));
-        UIBuilder.Stretch(box.rectTransform, new Vector2(6f, 6f), new Vector2(-6f, -6f));
+        // The line being spoken.
+        bodyText = UIBuilder.CreateText("BodyText", panel.transform, 34, TextAnchor.UpperLeft, Color.white);
+        SetAnchors(bodyText.rectTransform, new Vector2(0.18f, 0.18f), new Vector2(0.98f, 0.70f), Vector2.zero, Vector2.zero);
 
-        Image tag = UIBuilder.CreateImage("NameTag", border.transform, accent);
-        RectTransform tagRt = tag.rectTransform;
-        tagRt.anchorMin = tagRt.anchorMax = new Vector2(0f, 1f);
-        tagRt.pivot = new Vector2(0f, 0f);
-        tagRt.sizeDelta = new Vector2(340f, 64f);
-        tagRt.anchoredPosition = new Vector2(40f, -6f);
-        nameTag = tag.gameObject;
-
-        nameText = UIBuilder.CreateText("Name", tag.transform, 36, TextAnchor.MiddleCenter, Color.white);
-        UIBuilder.Stretch(nameText.rectTransform, Vector2.zero, Vector2.zero);
-
-        bodyText = UIBuilder.CreateText("Body", box.transform, 40, TextAnchor.UpperLeft, Color.white);
-        UIBuilder.Stretch(bodyText.rectTransform, new Vector2(60f, 34f), new Vector2(-60f, -34f));
-
-        // A small diamond that bobs when the line is finished.
-        arrow = UIBuilder.CreateImage("Arrow", box.transform, new Color(0.9f, 0.85f, 0.8f, 1f));
-        RectTransform arrowRt = arrow.rectTransform;
-        arrowRt.anchorMin = arrowRt.anchorMax = new Vector2(1f, 0f);
-        arrowRt.pivot = new Vector2(0.5f, 0.5f);
-        arrowRt.sizeDelta = new Vector2(26f, 26f);
-        arrowRt.anchoredPosition = new Vector2(-50f, 44f);
-        arrowRt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        // "[Press SPACE]" in the bottom right once the line is finished.
+        hint = UIBuilder.CreateText("ContinueHint", panel.transform, 24, TextAnchor.MiddleRight, new Color(0.75f, 0.75f, 0.8f, 0.9f));
+        hint.text = hintText;
+        SetAnchors(hint.rectTransform, new Vector2(0.18f, 0f), new Vector2(0.98f, 0.18f), Vector2.zero, new Vector2(-12f, 0f));
 
         root.SetActive(false);
+    }
+
+    private static void SetAnchors(RectTransform rt, Vector2 min, Vector2 max, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        rt.anchorMin = min;
+        rt.anchorMax = max;
+        rt.offsetMin = offsetMin;
+        rt.offsetMax = offsetMax;
     }
 }
