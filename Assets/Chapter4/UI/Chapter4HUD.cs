@@ -100,6 +100,13 @@ public class Chapter4HUD : MonoBehaviour
     // Replaces the automatic objective, e.g. SetObjective("Defeat Lucia").
     public void SetObjective(string text) { objectiveOverride = text; }
 
+    // Tells the bar whose health to show. LuciaBoss calls this for you.
+    public void SetBoss(Health boss)
+    {
+        bossHealth = boss;
+        shownBoss = 1f;
+    }
+
     public void ShowBossBar()
     {
         bossBarVisible = true;

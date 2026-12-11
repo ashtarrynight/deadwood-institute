@@ -20,6 +20,13 @@ public class Health : MonoBehaviour
     // The HUD listens to this to flash the screen. The number is how much damage was taken.
     public event Action<int> Damaged;
 
+    // Fires once when health reaches zero.
+    public event Action Died;
+
+    // Set by the boss: when true, nothing here destroys or animates the object on death.
+    // The boss script decides what happens instead.
+    public bool CustomDeath { get; set; }
+
     private void Awake()
     {
         current = maxHealth;
@@ -57,6 +64,9 @@ public class Health : MonoBehaviour
             if (hasMinionAnimator) minion.PlayHurt();
             return;
         }
+
+        Died?.Invoke();
+        if (CustomDeath) return;
 
         if (isPlayer)
         {

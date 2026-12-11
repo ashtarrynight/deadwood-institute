@@ -1,0 +1,387 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+// Put this on the Lucia GHOUL object (the one with Health, a Collider2D and ActorFade).
+// Call BeginFight() when the fountain cutscene ends. It does the rest:
+//   - shows her health bar and the objective,
+//   - she walks up, then picks between a rush, a melee swipe and spitting orbs,
+//   - every 15-20 seconds she turns more ghouls on Tsareena,
+//   - below half health she gets faster,
+//   - when she falls she turns human, says her last lines and the chapter complete panel shows.
+[RequireComponent(typeof(Health))]
+[RequireComponent(typeof(Collider2D))]
+public class LuciaBoss : MonoBehaviour
+{
+    [Header("Who is who")]
+    [Tooltip("The human Lucia object. She appears here when the ghoul falls.")]
+    [SerializeField] private ActorFade humanForm;
+    [Tooltip("Tick if the ghoul picture faces RIGHT, like the minions do.")]
+    [SerializeField] private bool artFacesRight = true;
+
+    [Header("Movement")]
+    [SerializeField] private float walkSpeed = 3f;
+    [SerializeField] private float levelLeft = -9.6f;
+    [SerializeField] private float levelRight = 48f;
+    [Tooltip("Random wait between attacks (seconds).")]
+    [SerializeField] private Vector2 pauseBetweenAttacks = new Vector2(0.8f, 1.6f);
+
+    [Header("Melee swipe")]
+    [SerializeField] private float meleeRange = 2.5f;
+    [SerializeField] private float meleeWindup = 0.45f;
+    [SerializeField] private int meleeDamage = 2;
+
+    [Header("Rush")]
+    [SerializeField] private float rushWindup = 0.8f;
+    [SerializeField] private float rushSpeed = 16f;
+    [SerializeField] private float rushMaxTime = 1.4f;
+    [SerializeField] private int rushDamage = 2;
+    [Tooltip("Only this much of her body (from her feet up) hurts during a rush, so Tsareena can jump over it.")]
+    [SerializeField] private float rushHitHeight = 3f;
+    [SerializeField] private float rushRecovery = 1.2f;
+
+    [Header("Orbs")]
+    [SerializeField] private int orbsPerVolley = 3;
+    [SerializeField] private float orbInterval = 0.4f;
+    [SerializeField] private float orbSpeed = 9f;
+    [SerializeField] private int orbDamage = 1;
+    [SerializeField] private float orbWindup = 0.4f;
+
+    [Header("Turning others on you")]
+    [SerializeField] private GameObject[] minionPrefabs;
+    [SerializeField] private Vector2 summonEvery = new Vector2(15f, 20f);
+    [SerializeField] private int summonCount = 2;
+    [SerializeField] private int maxMinionsAlive = 4;
+
+    [Header("When she is below half health")]
+    [SerializeField] private float enrageSpeedUp = 1.3f;
+
+    [Header("After she falls")]
+    [SerializeField] private DialogueLine[] defeatedLines =
+    {
+        new DialogueLine(Speaker.LuciaHuman, "You finally came back... You never said you were sorry."),
+        new DialogueLine(Speaker.Tsareena, "I'm... sorry, Lucia. I'm so sorry.")
+    };
+    [SerializeField] private bool showChapterComplete = true;
+    public UnityEvent onDefeated;
+
+    private Health health;
+    private SpriteRenderer sprite;
+    private Collider2D body;
+    private Transform player;
+    private Collider2D playerBody;
+    private Health playerHealth;
+    private Chapter4HUD hud;
+    private readonly List<GameObject> minions = new List<GameObject>();
+
+    private bool fighting;
+    private bool defeated;
+    private float startY;
+    private int facing = 1;
+    private float nextSummon;
+    private bool Enraged => health.CurrentHealth * 2 <= health.MaxHealth;
+    private float Speed => Enraged ? enrageSpeedUp : 1f;
+    private bool PlayerAlive => playerHealth != null && !playerHealth.IsDead;
+
+    private void Awake()
+    {
+        health = GetComponent<Health>();
+        sprite = GetComponent<SpriteRenderer>();
+        body = GetComponent<Collider2D>();
+        health.CustomDeath = true;
+        health.Damaged += OnDamaged;
+        health.Died += OnDied;
+    }
+
+    private void OnDestroy()
+    {
+        if (health == null) return;
+        health.Damaged -= OnDamaged;
+        health.Died -= OnDied;
+    }
+
+    // ---------- Starting ----------
+
+    // Hook this to the fountain cutscene's "On Finished".
+    public void BeginFight()
+    {
+        if (fighting || defeated) return;
+
+        PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
+        if (movement == null) return;
+        player = movement.transform;
+        playerBody = movement.GetComponent<Collider2D>();
+        playerHealth = movement.GetComponent<Health>();
+
+        startY = transform.position.y;
+        fighting = true;
+        nextSummon = Time.time + 8f;
+
+        hud = FindAnyObjectByType<Chapter4HUD>();
+        if (hud != null)
+        {
+            hud.SetBoss(health);
+            hud.ShowBossBar();
+            hud.SetObjective("Defeat Lucia");
+        }
+
+        StartCoroutine(FightLoop());
+    }
+
+    // ---------- The fight ----------
+
+    private IEnumerator FightLoop()
+    {
+        yield return Wait(0.6f);
+
+        while (fighting && !defeated && PlayerAlive)
+        {
+            FacePlayer();
+            float gap = Gap();
+
+            if (gap <= meleeRange) yield return Melee();
+            else
+            {
+                float roll = Random.value;
+                if (gap > 4f && roll < 0.4f) yield return Rush();
+                else if (roll < 0.7f) yield return Orbs();
+                else yield return Approach(Random.Range(1f, 2f));
+            }
+
+            yield return Wait(Random.Range(pauseBetweenAttacks.x, pauseBetweenAttacks.y) / Speed);
+        }
+    }
+
+    private void Update()
+    {
+        if (!fighting || defeated || !PlayerAlive) return;
+
+        if (Time.time >= nextSummon)
+        {
+            nextSummon = Time.time + Random.Range(summonEvery.x, summonEvery.y);
+            Summon();
+        }
+    }
+
+    // ---------- Attacks ----------
+
+    private IEnumerator Approach(float seconds)
+    {
+        for (float t = 0f; t < seconds && !defeated && PlayerAlive; t += Time.deltaTime)
+        {
+            FacePlayer();
+            if (Gap() <= meleeRange * 0.8f) yield break;
+            MoveX(facing * walkSpeed * Speed * Time.deltaTime);
+            yield return null;
+        }
+    }
+
+    private IEnumerator Melee()
+    {
+        Warn();
+        yield return Telegraph(meleeWindup / Speed);
+        if (defeated) yield break;
+
+        // A zone in front of her. If Tsareena is still in it, she is hit.
+        Bounds b = body.bounds;
+        Vector3 center = b.center + Vector3.right * (facing * meleeRange * 0.5f);
+        Bounds zone = new Bounds(center, new Vector3(b.size.x + meleeRange, b.size.y, 10f));
+        if (PlayerAlive && playerBody.bounds.Intersects(zone)) playerHealth.TakeDamage(meleeDamage);
+
+        yield return Wait(0.5f);
+    }
+
+    private IEnumerator Rush()
+    {
+        FacePlayer();
+        Warn();
+        yield return Telegraph(rushWindup / Speed);
+        if (defeated) yield break;
+
+        bool hit = false;
+        float startX = transform.position.x;
+
+        for (float t = 0f; t < rushMaxTime && !defeated && PlayerAlive; t += Time.deltaTime)
+        {
+            float before = transform.position.x;
+            MoveX(facing * rushSpeed * Speed * Time.deltaTime);
+            if (Mathf.Approximately(before, transform.position.x)) break;   // hit the end of the hallway
+
+            // Only her lower body hurts, so jumping over her works.
+            Bounds b = body.bounds;
+            Bounds low = new Bounds(
+                new Vector3(b.center.x, b.min.y + rushHitHeight * 0.5f, 0f),
+                new Vector3(b.size.x, rushHitHeight, 10f));
+            if (!hit && playerBody.bounds.Intersects(low))
+            {
+                hit = true;
+                playerHealth.TakeDamage(rushDamage);
+            }
+
+            // Stop once she has run well past Tsareena.
+            float passed = (player.position.x - transform.position.x) * facing;
+            if (passed < -4f) break;
+            yield return null;
+        }
+
+        // Out of breath: this is the moment to shoot her.
+        yield return Wait(rushRecovery / Speed);
+    }
+
+    private IEnumerator Orbs()
+    {
+        Warn();
+        yield return Telegraph(orbWindup / Speed);
+
+        for (int i = 0; i < orbsPerVolley && !defeated && PlayerAlive; i++)
+        {
+            FacePlayer();
+            Vector3 from = new Vector3(
+                transform.position.x + facing * body.bounds.extents.x,
+                playerBody.bounds.center.y,
+                0f);
+            LuciaProjectile.Spawn(from, facing, orbSpeed, orbDamage);
+            yield return Wait(orbInterval / Speed);
+        }
+    }
+
+    private void Summon()
+    {
+        minions.RemoveAll(m => m == null);
+        if (minionPrefabs == null || minionPrefabs.Length == 0) return;
+
+        for (int i = 0; i < summonCount && minions.Count < maxMinionsAlive; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            float x = Mathf.Clamp(transform.position.x + side * Random.Range(3f, 5f), levelLeft, levelRight);
+            GameObject prefab = minionPrefabs[Random.Range(0, minionPrefabs.Length)];
+            minions.Add(Instantiate(prefab, new Vector3(x, player.position.y + 0.2f, 0f), Quaternion.identity));
+        }
+
+        HitPopups.SpawnSparks(transform.position + Vector3.up * 2f, new Color(0.75f, 0.25f, 0.95f), 12);
+    }
+
+    // ---------- Taking damage and dying ----------
+
+    private void OnDamaged(int amount)
+    {
+        if (!defeated) StartCoroutine(Blink());
+    }
+
+    private IEnumerator Blink()
+    {
+        Tint(new Color(1f, 0.45f, 0.45f));
+        yield return new WaitForSeconds(0.08f);
+        if (!defeated) Tint(Color.white);
+    }
+
+    private void OnDied()
+    {
+        if (defeated) return;
+        defeated = true;
+        fighting = false;
+        StopAllCoroutines();
+
+        // The ending runs on its own object, because fading her out can switch this one off.
+        new GameObject("LuciaDefeat").AddComponent<Runner>().StartCoroutine(DefeatSequence());
+    }
+
+    private class Runner : MonoBehaviour { }
+
+    private IEnumerator DefeatSequence()
+    {
+        // Every ghoul she turned collapses with her.
+        foreach (GameObject m in minions)
+        {
+            if (m != null && m.TryGetComponent(out Health h)) h.TakeDamage(999);
+        }
+
+        // Stagger and fade.
+        Tint(new Color(1f, 0.4f, 0.4f));
+        HitPopups.SpawnSparks(transform.position + Vector3.up * 2.5f, new Color(0.75f, 0.25f, 0.95f), 20);
+        yield return new WaitForSeconds(1f);
+
+        Vector3 here = transform.position;
+        if (TryGetComponent(out ActorFade fade)) fade.FadeOut();
+        else sprite.enabled = false;
+        body.enabled = false;
+
+        // She turns back human.
+        if (humanForm != null)
+        {
+            Vector3 p = humanForm.transform.position;
+            humanForm.transform.position = new Vector3(here.x, p.y, p.z);
+            humanForm.FadeIn();
+        }
+        yield return new WaitForSeconds(1.2f);
+
+        if (DialogueUI.Instance != null && defeatedLines != null && defeatedLines.Length > 0)
+        {
+            yield return DialogueUI.Instance.Play(defeatedLines);
+        }
+
+        if (hud != null)
+        {
+            hud.HideBossBar();
+            hud.SetObjective("");
+        }
+
+        onDefeated.Invoke();
+        if (showChapterComplete && ChapterCompleteScreen.Instance != null) ChapterCompleteScreen.Instance.Show();
+    }
+
+    // ---------- Helpers ----------
+
+    // Horizontal space between her body and Tsareena's.
+    private float Gap()
+    {
+        float centres = Mathf.Abs(player.position.x - transform.position.x);
+        return Mathf.Max(0f, centres - body.bounds.extents.x - playerBody.bounds.extents.x);
+    }
+
+    private void FacePlayer()
+    {
+        float dx = player.position.x - transform.position.x;
+        if (Mathf.Abs(dx) < 0.3f) return;
+        facing = dx > 0f ? 1 : -1;
+        sprite.flipX = artFacesRight ? facing < 0 : facing > 0;
+    }
+
+    private void MoveX(float dx)
+    {
+        Vector3 p = transform.position;
+        p.x = Mathf.Clamp(p.x + dx, levelLeft, levelRight);
+        p.y = startY;
+        transform.position = p;
+    }
+
+    private void Warn()
+    {
+        HitPopups.ShowText(new Vector3(transform.position.x, body.bounds.max.y + 0.4f, 0f), "!", new Color(1f, 0.25f, 0.25f), 1.6f);
+    }
+
+    // She glows red while winding up.
+    private IEnumerator Telegraph(float seconds)
+    {
+        for (float t = 0f; t < seconds && !defeated; t += Time.deltaTime)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 30f);
+            Tint(Color.Lerp(Color.white, new Color(1f, 0.3f, 0.3f), pulse));
+            yield return null;
+        }
+        if (!defeated) Tint(Color.white);
+    }
+
+    private static IEnumerator Wait(float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
+    }
+
+    // Changes the colour but keeps ActorFade's transparency.
+    private void Tint(Color c)
+    {
+        c.a = sprite.color.a;
+        sprite.color = c;
+    }
+}
