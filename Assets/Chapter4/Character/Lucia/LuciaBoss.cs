@@ -90,6 +90,10 @@ public class LuciaBoss : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
         health.CustomDeath = true;
+
+        // Bullets can't touch her until the fight starts, even if she is standing there invisible.
+        body.enabled = false;
+
         health.Damaged += OnDamaged;
         health.Died += OnDied;
     }
@@ -115,6 +119,7 @@ public class LuciaBoss : MonoBehaviour
         playerHealth = movement.GetComponent<Health>();
 
         startY = transform.position.y;
+        body.enabled = true;   // now she can be hit
         fighting = true;
         nextSummon = Time.time + 8f;
 
