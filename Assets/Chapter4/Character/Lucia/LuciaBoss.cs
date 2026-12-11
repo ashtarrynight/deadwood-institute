@@ -64,8 +64,7 @@ public class LuciaBoss : MonoBehaviour
     [Header("After she falls")]
     [SerializeField] private DialogueLine[] defeatedLines =
     {
-        new DialogueLine(Speaker.LuciaHuman, "You finally came back... You never said you were sorry."),
-        new DialogueLine(Speaker.Tsareena, "I'm... sorry, Lucia. I'm so sorry.")
+        new DialogueLine(Speaker.LuciaHuman, "I was always the one in pain. Why couldn't you ever see that? Why did it have to end like this?")
     };
     [SerializeField] private bool showChapterComplete = true;
     public UnityEvent onDefeated;
