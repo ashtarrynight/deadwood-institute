@@ -19,6 +19,10 @@ public class LuciaBoss : MonoBehaviour
     [SerializeField] private ActorFade humanForm;
     [Tooltip("Tick if the ghoul picture faces RIGHT, like the minions do.")]
     [SerializeField] private bool artFacesRight = true;
+    [Tooltip("Sets the hit box to fit the new ghoul pictures (feet at the object's position). Only works with a BoxCollider2D.")]
+    [SerializeField] private bool autoSizeCollider = true;
+    [SerializeField] private Vector2 colliderSize = new Vector2(2.2f, 5.8f);
+    [SerializeField] private Vector2 colliderOffset = new Vector2(0f, 2.9f);
 
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 3f;
@@ -67,6 +71,7 @@ public class LuciaBoss : MonoBehaviour
     public UnityEvent onDefeated;
 
     private Health health;
+    private LuciaAnimator anim;
     private SpriteRenderer sprite;
     private Collider2D body;
     private Transform player;
@@ -89,7 +94,14 @@ public class LuciaBoss : MonoBehaviour
         health = GetComponent<Health>();
         sprite = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
+        anim = GetComponent<LuciaAnimator>();   // optional
         health.CustomDeath = true;
+
+        if (autoSizeCollider && body is BoxCollider2D box)
+        {
+            box.size = colliderSize;
+            box.offset = colliderOffset;
+        }
 
         // Bullets can't touch her until the fight starts, even if she is standing there invisible.
         body.enabled = false;
@@ -103,6 +115,12 @@ public class LuciaBoss : MonoBehaviour
         if (health == null) return;
         health.Damaged -= OnDamaged;
         health.Died -= OnDied;
+    }
+
+    private void Start()
+    {
+        PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
+        if (movement != null) player = movement.transform;
     }
 
     // ---------- Starting ----------
@@ -154,12 +172,21 @@ public class LuciaBoss : MonoBehaviour
                 else yield return Approach(Random.Range(1f, 2f));
             }
 
+            if (anim != null) anim.PlayIdle();
             yield return Wait(Random.Range(pauseBetweenAttacks.x, pauseBetweenAttacks.y) / Speed);
         }
     }
 
     private void Update()
     {
+        // Before the fight she stands on the same ground as Tsareena (her pictures have feet at the bottom).
+        if (!fighting && !defeated && player != null)
+        {
+            Vector3 p = transform.position;
+            p.y = player.position.y;
+            transform.position = p;
+        }
+
         if (!fighting || defeated || !PlayerAlive) return;
 
         if (Time.time >= nextSummon)
@@ -177,6 +204,7 @@ public class LuciaBoss : MonoBehaviour
         {
             FacePlayer();
             if (Gap() <= meleeRange * 0.8f) yield break;
+            if (anim != null) { anim.SpeedScale = Speed; anim.PlayWalk(); }
             MoveX(facing * walkSpeed * Speed * Time.deltaTime);
             yield return null;
         }
@@ -185,7 +213,18 @@ public class LuciaBoss : MonoBehaviour
     private IEnumerator Melee()
     {
         Warn();
-        yield return Telegraph(meleeWindup / Speed);
+
+        if (anim != null)
+        {
+            // The swipe animation is the wind-up. The hit lands on the claws-out frame.
+            anim.SpeedScale = Speed;
+            anim.PlaySwipe();
+            while (!defeated && anim.Frame < anim.StrikeFrame && !anim.Finished) yield return null;
+        }
+        else
+        {
+            yield return Telegraph(meleeWindup / Speed);
+        }
         if (defeated) yield break;
 
         // A zone in front of her. If Tsareena is still in it, she is hit.
@@ -194,16 +233,19 @@ public class LuciaBoss : MonoBehaviour
         Bounds zone = new Bounds(center, new Vector3(b.size.x + meleeRange, b.size.y, 10f));
         if (PlayerAlive && playerBody.bounds.Intersects(zone)) playerHealth.TakeDamage(meleeDamage);
 
-        yield return Wait(0.5f);
+        if (anim != null) while (!defeated && !anim.Finished) yield return null;
+        yield return Wait(0.3f);
     }
 
     private IEnumerator Rush()
     {
         FacePlayer();
         Warn();
+        if (anim != null) anim.PoseSwipe(1);   // crouched, ready to pounce
         yield return Telegraph(rushWindup / Speed);
         if (defeated) yield break;
 
+        if (anim != null) { anim.SpeedScale = Speed; anim.PlayRush(); }
         bool hit = false;
         float startX = transform.position.x;
 
@@ -231,23 +273,28 @@ public class LuciaBoss : MonoBehaviour
         }
 
         // Out of breath: this is the moment to shoot her.
+        if (anim != null) anim.PoseSwipe(6);   // hunched over
         yield return Wait(rushRecovery / Speed);
     }
 
     private IEnumerator Orbs()
     {
         Warn();
+        if (anim != null) anim.PoseSwipe(2);   // arm raised
         yield return Telegraph(orbWindup / Speed);
 
         for (int i = 0; i < orbsPerVolley && !defeated && PlayerAlive; i++)
         {
             FacePlayer();
+            if (anim != null) anim.PoseSwipe(4);   // claws out as the orb leaves
             Vector3 from = new Vector3(
                 transform.position.x + facing * body.bounds.extents.x,
                 playerBody.bounds.center.y,
                 0f);
             LuciaProjectile.Spawn(from, facing, orbSpeed, orbDamage);
-            yield return Wait(orbInterval / Speed);
+            yield return Wait(0.15f);
+            if (anim != null) anim.PoseSwipe(2);
+            yield return Wait(Mathf.Max(0.05f, orbInterval / Speed - 0.15f));
         }
     }
 
@@ -303,6 +350,7 @@ public class LuciaBoss : MonoBehaviour
         }
 
         // Stagger and fade.
+        if (anim != null) anim.PoseSwipe(6);   // hunched over
         Tint(new Color(1f, 0.4f, 0.4f));
         HitPopups.SpawnSparks(transform.position + Vector3.up * 2.5f, new Color(0.75f, 0.25f, 0.95f), 20);
         yield return new WaitForSeconds(1f);
