@@ -152,7 +152,9 @@ public class DialogueUI : MonoBehaviour
 
     // ---------- Playing a dialogue ----------
 
-    public IEnumerator Play(DialogueLine[] lines)
+    // canContinue (optional): the player can only move on while it returns true.
+    // The opening uses it so the first line stays up until Tsareena has finished walking in.
+    public IEnumerator Play(DialogueLine[] lines, Func<bool> canContinue = null)
     {
         if (lines == null || lines.Length == 0) yield break;
 
@@ -192,8 +194,13 @@ public class DialogueUI : MonoBehaviour
             bodyText.text = text;
             yield return null;   // so the same key press doesn't also skip to the next line
 
-            hint.enabled = true;
-            while (!AdvancePressed()) yield return null;
+            while (true)
+            {
+                bool allowed = canContinue == null || canContinue();
+                hint.enabled = allowed;
+                if (allowed && AdvancePressed()) break;
+                yield return null;
+            }
             yield return null;
         }
 

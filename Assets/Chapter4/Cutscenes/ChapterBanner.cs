@@ -127,7 +127,8 @@ public class ChapterBanner : MonoBehaviour
         {
             // The first line plays while she walks. The rest wait until she has arrived.
             DialogueLine[] first = { openingLines[0] };
-            yield return ui.Play(first);
+            // The line stays up until she has arrived, so nobody waits on a blank screen.
+            yield return ui.Play(first, () => !walking);
 
             while (walking) yield return null;
 
