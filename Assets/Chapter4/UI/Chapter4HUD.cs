@@ -49,6 +49,7 @@ public class Chapter4HUD : MonoBehaviour
     {
         // The chapter banner and its opening dialogue start with the HUD, nothing to add by hand.
         if (GetComponent<ChapterBanner>() == null) gameObject.AddComponent<ChapterBanner>();
+        if (FindAnyObjectByType<Chapter4Audio>() == null) gameObject.AddComponent<Chapter4Audio>();
 
         Canvas canvas = UIBuilder.CreateCanvas("HUDCanvas", 90);
         canvas.transform.SetParent(transform, false);
@@ -260,6 +261,7 @@ public class Chapter4HUD : MonoBehaviour
             SetFill(bossFill, shownBoss);
         }
 
+        Chapter4Audio.SetHeartbeat(playerHealth != null && playerHealth.CurrentHealth > 0 && playerHealth.CurrentHealth <= 3);
         if (bag != null) kitCount.text = bag.Count.ToString();
         objectiveText.text = ObjectiveLine();
         UpdateFlash(dt);

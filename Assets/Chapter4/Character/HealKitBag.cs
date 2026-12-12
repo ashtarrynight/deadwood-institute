@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 // Chapter4HUD adds this to her automatically.
 public class HealKitBag : MonoBehaviour
 {
-    [SerializeField] private int kits = 2;
+    [SerializeField] private int kits = 1;
     [SerializeField] private int healAmountPerKit = 2;
 
     private Health health;

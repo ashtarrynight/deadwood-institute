@@ -12,6 +12,8 @@ public class Chapter4Atmosphere : MonoBehaviour
     private float[] speeds;
     private float[] seeds;
     private Image flicker;
+    private Image redEdge;
+    private bool intense;
     private float nextFlicker;
     private float flickerLeft;
 
@@ -45,6 +47,25 @@ public class Chapter4Atmosphere : MonoBehaviour
         Image vignette = UIBuilder.CreateImage("Vignette", canvas.transform, Color.white);
         vignette.sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         UIBuilder.Stretch(vignette.rectTransform, Vector2.zero, Vector2.zero);
+
+        // A blood red edge that only shows during the boss fight.
+        Texture2D red = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x / (size - 1f) - 0.5f) * 2f;
+                float dy = (y / (size - 1f) - 0.5f) * 2f;
+                float d = Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - 0.5f) / 0.9f);
+                red.SetPixel(x, y, new Color(0.55f, 0f, 0.03f, d * d * 0.7f));
+            }
+        }
+        red.Apply();
+        red.wrapMode = TextureWrapMode.Clamp;
+        redEdge = UIBuilder.CreateImage("RedEdge", canvas.transform, new Color(1f, 1f, 1f, 0f));
+        redEdge.sprite = Sprite.Create(red, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        UIBuilder.Stretch(redEdge.rectTransform, Vector2.zero, Vector2.zero);
+        redEdge.raycastTarget = false;
 
         flicker = UIBuilder.CreateImage("Flicker", canvas.transform, new Color(0f, 0f, 0f, 0f));
         UIBuilder.Stretch(flicker.rectTransform, Vector2.zero, Vector2.zero);
@@ -99,8 +120,23 @@ public class Chapter4Atmosphere : MonoBehaviour
         return new Vector3(c.x + Random.Range(-w, w), c.y + Random.Range(-h, h), 0f);
     }
 
+    // Boss fight: the edges go red and throb, and the lights flicker more often.
+    public void Intensify()
+    {
+        intense = true;
+        flickerEvery = new Vector2(2.5f, 6f);
+        nextFlicker = Time.time + 1f;
+    }
+
     private void Update()
     {
+        if (redEdge != null)
+        {
+            float target = intense ? 0.55f + 0.35f * Mathf.Sin(Time.unscaledTime * 2.2f) : 0f;
+            Color c = redEdge.color;
+            redEdge.color = new Color(1f, 1f, 1f, Mathf.MoveTowards(c.a, target, Time.unscaledDeltaTime * 0.8f));
+        }
+
         Camera cam = Camera.main;
         if (cam != null && motes != null)
         {

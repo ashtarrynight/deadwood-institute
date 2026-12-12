@@ -27,6 +27,7 @@ public class PlayerShooting : MonoBehaviour
         if (!pressed || Time.time < nextShotTime) return;
         nextShotTime = Time.time + timeBetweenShots;
 
+        Chapter4Audio.Shot();
         Bullet bullet = Instantiate(bulletPrefab, muzzle.position, Quaternion.identity);
         bullet.Launch(movement.FacingDirection);
 

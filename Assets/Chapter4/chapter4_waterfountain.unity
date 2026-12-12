@@ -473,7 +473,7 @@ MonoBehaviour:
   - {fileID: 2027999542367355912, guid: e8e8120b8d0444846a7f646d3df4c027, type: 3}
   player: {fileID: 65940780}
   totalToSpawn: 10
-  maxAliveAtOnce: 3
+  maxAliveAtOnce: 4
   minDelay: 1
   maxDelay: 3
   spawnMargin: 1.5

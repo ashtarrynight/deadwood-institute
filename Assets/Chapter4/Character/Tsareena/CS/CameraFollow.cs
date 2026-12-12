@@ -16,6 +16,20 @@ public class CameraFollow : MonoBehaviour
     private Camera cam;
     private float velocityX;
 
+    public static CameraFollow Instance { get; private set; }
+
+    private Vector3 lastShake;
+    private float shakeLeft, shakeDuration, shakeStrength;
+
+    // Shakes the screen. Strength is in world units (0.2 small, 0.5 big).
+    public static void Shake(float strength, float seconds)
+    {
+        if (Instance == null) return;
+        if (strength < Instance.shakeStrength * (Instance.shakeLeft / Mathf.Max(0.01f, Instance.shakeDuration))) return;
+        Instance.shakeStrength = strength;
+        Instance.shakeDuration = Instance.shakeLeft = seconds;
+    }
+
     // The opening scene switches the camera off while Tsareena walks in.
     public bool Paused { get; set; }
 
@@ -36,12 +50,29 @@ public class CameraFollow : MonoBehaviour
     private void Awake()
     {
         cam = GetComponent<Camera>();
+        Instance = this;
     }
 
     // LateUpdate runs after the player has moved, which avoids jitter.
     private void LateUpdate()
     {
-        if (target == null || Paused) return;
+        // Take last frame's shake off first, so it never builds up.
+        transform.position -= lastShake;
+        lastShake = Vector3.zero;
+
+        if (target != null && !Paused) Follow();
+
+        if (shakeLeft > 0f)
+        {
+            shakeLeft -= Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(shakeLeft / shakeDuration);
+            lastShake = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * shakeStrength * k;
+            transform.position += lastShake;
+        }
+    }
+
+    private void Follow()
+    {
 
         float halfWidth = cam.orthographicSize * cam.aspect;
         float minX = levelLeft + halfWidth;

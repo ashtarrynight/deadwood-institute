@@ -38,6 +38,7 @@ public class Health : MonoBehaviour
     {
         if (amount <= 0 || IsDead || IsFull) return;
         current = Mathf.Min(maxHealth, current + amount);
+        Chapter4Audio.Heal();
         HitPopups.ShowText(transform.position + Vector3.up * 5.2f, "+" + amount + " HP", new Color(0.35f, 1f, 0.55f), 1.1f);
         HitPopups.SpawnSparks(transform.position + Vector3.up * 2.5f, new Color(0.3f, 1f, 0.5f), 8);
     }
@@ -55,6 +56,19 @@ public class Health : MonoBehaviour
 
         bool isPlayer = GetComponent<PlayerMovement>() != null;
         bool hasMinionAnimator = TryGetComponent(out MinionAnimator minion);
+
+        // Sound, shake and a tiny freeze so hits feel heavy.
+        if (isPlayer)
+        {
+            Chapter4Audio.PlayerHurt();
+            CameraFollow.Shake(0.3f, 0.25f);
+            Chapter4Audio.HitStop(0.06f);
+        }
+        else
+        {
+            if (current > 0) Chapter4Audio.EnemyHit(); else Chapter4Audio.EnemyDie();
+            if (CustomDeath) Chapter4Audio.HitStop(0.035f);   // only the boss
+        }
 
         // Floating number and sparks.
         if (isPlayer)

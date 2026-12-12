@@ -19,6 +19,7 @@ public class LuciaProjectile : MonoBehaviour
     {
         EnsureSprites();
 
+        Chapter4Audio.Orb();
         GameObject go = new GameObject("LuciaOrb");
         go.transform.position = position;
 

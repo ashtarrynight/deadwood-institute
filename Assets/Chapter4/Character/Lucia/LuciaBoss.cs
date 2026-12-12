@@ -65,6 +65,14 @@ public class LuciaBoss : MonoBehaviour
     [Tooltip("Exactly 1 out of every this many summoned ghouls drops a health kit.")]
     [SerializeField] private int healDropEvery = 4;
 
+    [Header("Difficulty")]
+    [Tooltip("Everything she does is this much faster: walking, winding up, attacking, pauses. 1 = the old speed.")]
+    [SerializeField] private float aggression = 1.3f;
+    [Tooltip("Extra orbs per volley once she is below half health.")]
+    [SerializeField] private int extraOrbsWhenEnraged = 2;
+    [Tooltip("Chance of a second rush straight after the first, below half health.")]
+    [Range(0f, 1f)] [SerializeField] private float doubleRushChance = 0.35f;
+
     [Header("When she is below half health")]
     [SerializeField] private float enrageSpeedUp = 1.3f;
     [Tooltip("What she screams when she reaches half health.")]
@@ -104,7 +112,7 @@ public class LuciaBoss : MonoBehaviour
     private int dropCounter;
     private int dropLucky;
     private bool Enraged => health.CurrentHealth * 2 <= health.MaxHealth;
-    private float Speed => Enraged ? enrageSpeedUp : 1f;
+    private float Speed => aggression * (Enraged ? enrageSpeedUp : 1f);
     private bool PlayerAlive => playerHealth != null && !playerHealth.IsDead;
 
     private void Awake()
@@ -160,6 +168,15 @@ public class LuciaBoss : MonoBehaviour
         nextSummon = Time.time + 8f;
 
         hud = FindAnyObjectByType<Chapter4HUD>();
+
+        // She turns: roar, shake, red flash, and the music gets darker.
+        Chapter4Audio.Roar();
+        Chapter4Audio.BossFight(true);
+        CameraFollow.Shake(0.5f, 0.7f);
+        if (hud != null) hud.FlashScreen(new Color(0.7f, 0.03f, 0.06f), 0.9f);
+        Chapter4Atmosphere atmosphere = FindAnyObjectByType<Chapter4Atmosphere>();
+        if (atmosphere != null) atmosphere.Intensify();
+
         if (hud != null)
         {
             hud.SetBoss(health);
@@ -204,7 +221,16 @@ public class LuciaBoss : MonoBehaviour
             else
             {
                 float roll = Random.value;
-                if (gap > 4f && roll < 0.4f) yield return Rush();
+                if (gap > 4f && roll < 0.4f)
+                {
+                    yield return Rush();
+                    // Below half health she sometimes turns around and charges again.
+                    if (Enraged && !defeated && PlayerAlive && Random.value < doubleRushChance)
+                    {
+                        FacePlayer();
+                        yield return Rush();
+                    }
+                }
                 else if (roll < 0.7f) yield return Orbs();
                 else yield return Approach(Random.Range(1f, 2f));
             }
@@ -234,7 +260,7 @@ public class LuciaBoss : MonoBehaviour
 
         if (Time.time >= nextSummon)
         {
-            nextSummon = Time.time + Random.Range(summonEvery.x, summonEvery.y);
+            nextSummon = Time.time + Random.Range(summonEvery.x, summonEvery.y) * (Enraged ? 0.7f : 1f);
             summonDue = true;
         }
     }
@@ -290,6 +316,8 @@ public class LuciaBoss : MonoBehaviour
         HideRushLine();
         if (defeated) yield break;
 
+        Chapter4Audio.Whoosh();
+        CameraFollow.Shake(0.25f, 0.3f);
         if (anim != null) { anim.SpeedScale = Speed; anim.PlayRush(); }
         bool hit = false;
         float startX = transform.position.x;
@@ -328,7 +356,8 @@ public class LuciaBoss : MonoBehaviour
         if (anim != null) anim.PoseSwipe(2);   // arm raised
         yield return Telegraph(orbWindup / Speed);
 
-        for (int i = 0; i < orbsPerVolley && !defeated && PlayerAlive; i++)
+        int orbCount = orbsPerVolley + (Enraged ? extraOrbsWhenEnraged : 0);
+        for (int i = 0; i < orbCount && !defeated && PlayerAlive; i++)
         {
             FacePlayer();
             if (anim != null) anim.PoseSwipe(4);   // claws out as the orb leaves
@@ -350,6 +379,8 @@ public class LuciaBoss : MonoBehaviour
         if (anim != null) anim.PoseSwipe(2);   // arm raised
         HitPopups.SpawnSparks(transform.position + Vector3.up * 3f, new Color(0.8f, 0.05f, 0.1f), 24);
         if (hud != null) hud.FlashScreen(new Color(0.8f, 0.05f, 0.08f), 0.9f);
+        Chapter4Audio.Roar();
+        CameraFollow.Shake(0.6f, 0.8f);
 
         for (float t = 0f; t < 1.2f && !defeated; t += Time.deltaTime)
         {
@@ -511,6 +542,9 @@ public class LuciaBoss : MonoBehaviour
             if (m.TryGetComponent(out HealDrop drop)) drop.cancelled = true;   // no kits when she falls
             if (m.TryGetComponent(out Health h)) h.TakeDamage(999);
         }
+
+        Chapter4Audio.BossFight(false);
+        CameraFollow.Shake(0.5f, 0.6f);
 
         // Stagger and fade.
         if (anim != null) anim.PoseSwipe(6);   // hunched over
