@@ -1434,9 +1434,13 @@ MonoBehaviour:
   summonEvery: {x: 15, y: 20}
   groupsPerSummon: 3
   minionsPerGroup: 3
-  maxMinionsAlive: 9
+  maxMinionsAlive: 6
   summonPause: 1.5
+  healDropEvery: 4
   enrageSpeedUp: 1.3
+  phaseTwoLines:
+  - speaker: 2
+    text: You left me on the floor! And now you'll feel it too!
   defeatedLines:
   - speaker: 1
     text: I was always the one in pain. Why couldn't you ever see that? Why did it have to end like this?
@@ -1456,7 +1460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a00f608067063d419f2442e8f0cd340, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 10
+  maxHealth: 100
   invulnerableSeconds: 0
 --- !u!61 &936160168
 BoxCollider2D:
@@ -1842,6 +1846,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chapter4HUD
   playerHealth: {fileID: 0}
   spawner: {fileID: 0}
+  memoryPhrases:
+  - I remember every second
   bossHealth: {fileID: 0}
   bossName: LUCIA
 --- !u!114 &1072153576
