@@ -1423,7 +1423,7 @@ MonoBehaviour:
   rushDamage: 2
   rushHitHeight: 3
   rushRecovery: 1.2
-  orbsPerVolley: 3
+  orbsPerVolley: 2
   orbInterval: 0.4
   orbSpeed: 9
   orbDamage: 1
@@ -1433,11 +1433,11 @@ MonoBehaviour:
   - {fileID: 2027999542367355912, guid: e8e8120b8d0444846a7f646d3df4c027, type: 3}
   summonEvery: {x: 15, y: 20}
   groupsPerSummon: 3
-  minionsPerGroup: 3
-  maxMinionsAlive: 6
-  summonPause: 1.5
+  minionsPerGroup: 2
+  maxMinionsAlive: 5
+  summonPause: 2
   healDropEvery: 4
-  aggression: 1.3
+  aggression: 1
   extraOrbsWhenEnraged: 2
   doubleRushChance: 0.35
   enrageSpeedUp: 1.3
