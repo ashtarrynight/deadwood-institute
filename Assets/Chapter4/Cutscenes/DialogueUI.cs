@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +27,9 @@ public class DialogueLine
 public class DialogueUI : MonoBehaviour
 {
     public static DialogueUI Instance { get; private set; }
+
+    // Fires as each line starts, so effects (like the memory flash) can react to what is said.
+    public event Action<DialogueLine> LineShown;
 
     [Header("Portraits (drag the pictures here)")]
     [SerializeField] private Sprite tsareenaPortrait;
@@ -157,6 +161,8 @@ public class DialogueUI : MonoBehaviour
 
         foreach (DialogueLine line in lines)
         {
+            LineShown?.Invoke(line);
+
             // One portrait inside the box, always the person who is talking.
             Sprite face = PortraitFor(line.speaker);
             portrait.gameObject.SetActive(face != null);

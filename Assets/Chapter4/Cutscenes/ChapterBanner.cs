@@ -26,6 +26,11 @@ public class ChapterBanner : MonoBehaviour
 
     private IEnumerator Show()
     {
+        // The game waits: no walking, shooting, spawning or timers until the banner and the
+        // opening dialogue are done.
+        DialogueUI ui = DialogueUI.Instance;
+        if (ui != null) ui.Hold();
+
         Canvas canvas = UIBuilder.CreateCanvas("ChapterBannerCanvas", 90);
         canvas.transform.SetParent(transform, false);
 
@@ -69,9 +74,12 @@ public class ChapterBanner : MonoBehaviour
 
         // Then the opening dialogue.
         yield return new WaitForSecondsRealtime(0.3f);
-        if (DialogueUI.Instance != null && openingLines != null && openingLines.Length > 0)
+        if (ui != null && openingLines != null && openingLines.Length > 0)
         {
-            yield return DialogueUI.Instance.Play(openingLines);
+            yield return ui.Play(openingLines);
         }
+
+        // Now the chapter starts.
+        if (ui != null) ui.Release();
     }
 }

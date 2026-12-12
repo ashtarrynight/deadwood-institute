@@ -67,6 +67,11 @@ public class LuciaBoss : MonoBehaviour
 
     [Header("When she is below half health")]
     [SerializeField] private float enrageSpeedUp = 1.3f;
+    [Tooltip("What she screams when she reaches half health.")]
+    [SerializeField] private DialogueLine[] phaseTwoLines =
+    {
+        new DialogueLine(Speaker.LuciaGhoul, "You left me on the floor! And now you'll feel it too!")
+    };
 
     [Header("After she falls")]
     [SerializeField] private DialogueLine[] defeatedLines =
@@ -92,6 +97,10 @@ public class LuciaBoss : MonoBehaviour
     private int facing = 1;
     private float nextSummon;
     private bool summonDue;
+    private bool phaseTwoDone;
+    private GameObject rushLine;
+    private SpriteRenderer rushLineRenderer;
+    private static Sprite whiteSprite;
     private int dropCounter;
     private int dropLucky;
     private bool Enraged => health.CurrentHealth * 2 <= health.MaxHealth;
@@ -180,6 +189,15 @@ public class LuciaBoss : MonoBehaviour
                 FacePlayer();
             }
 
+            // Half health: she stops, screams, and the ghouls come for Tsareena.
+            if (!phaseTwoDone && Enraged)
+            {
+                phaseTwoDone = true;
+                yield return PhaseTwo();
+                if (defeated || !PlayerAlive) yield break;
+                FacePlayer();
+            }
+
             float gap = Gap();
 
             if (gap <= meleeRange) yield return Melee();
@@ -198,6 +216,12 @@ public class LuciaBoss : MonoBehaviour
 
     private void Update()
     {
+        // The red warning strip on the floor pulses while it is showing.
+        if (rushLine != null && rushLine.activeSelf)
+        {
+            rushLineRenderer.color = new Color(1f, 0.1f, 0.1f, 0.3f + 0.2f * Mathf.Sin(Time.time * 20f));
+        }
+
         // Before the fight she stands on the same ground as Tsareena (her pictures have feet at the bottom).
         if (!fighting && !defeated && player != null)
         {
@@ -261,7 +285,9 @@ public class LuciaBoss : MonoBehaviour
         FacePlayer();
         Warn();
         if (anim != null) anim.PoseSwipe(1);   // crouched, ready to pounce
+        ShowRushLine();
         yield return Telegraph(rushWindup / Speed);
+        HideRushLine();
         if (defeated) yield break;
 
         if (anim != null) { anim.SpeedScale = Speed; anim.PlayRush(); }
@@ -315,6 +341,66 @@ public class LuciaBoss : MonoBehaviour
             if (anim != null) anim.PoseSwipe(2);
             yield return Wait(Mathf.Max(0.05f, orbInterval / Speed - 0.15f));
         }
+    }
+
+    // ---------- Half health ----------
+
+    private IEnumerator PhaseTwo()
+    {
+        if (anim != null) anim.PoseSwipe(2);   // arm raised
+        HitPopups.SpawnSparks(transform.position + Vector3.up * 3f, new Color(0.8f, 0.05f, 0.1f), 24);
+        if (hud != null) hud.FlashScreen(new Color(0.8f, 0.05f, 0.08f), 0.9f);
+
+        for (float t = 0f; t < 1.2f && !defeated; t += Time.deltaTime)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 25f);
+            Tint(Color.Lerp(Color.white, new Color(1f, 0.25f, 0.25f), pulse));
+            yield return null;
+        }
+        if (!defeated) Tint(Color.white);
+
+        if (DialogueUI.Instance != null && phaseTwoLines != null && phaseTwoLines.Length > 0)
+        {
+            yield return DialogueUI.Instance.Play(phaseTwoLines);
+        }
+
+        summonDue = true;   // and she turns the ghouls on Tsareena straight away
+        if (anim != null) anim.PlayIdle();
+    }
+
+    // ---------- Rush warning ----------
+
+    // A red strip on the floor showing how far she will charge.
+    private void ShowRushLine()
+    {
+        if (rushLine == null)
+        {
+            if (whiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+                for (int i = 0; i < 16; i++) tex.SetPixel(i % 4, i / 4, Color.white);
+                tex.Apply();
+                whiteSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            }
+
+            rushLine = new GameObject("RushWarning");
+            rushLineRenderer = rushLine.AddComponent<SpriteRenderer>();
+            rushLineRenderer.sprite = whiteSprite;
+            rushLineRenderer.sortingOrder = 1;
+        }
+
+        float x = transform.position.x;
+        float room = facing > 0 ? levelRight - x : x - levelLeft;
+        float length = Mathf.Max(0.5f, Mathf.Min(rushSpeed * Speed * rushMaxTime, room));
+
+        rushLine.transform.position = new Vector3(x + facing * length * 0.5f, body.bounds.min.y + 0.2f, 0f);
+        rushLine.transform.localScale = new Vector3(length, 0.35f, 1f);
+        rushLine.SetActive(true);
+    }
+
+    private void HideRushLine()
+    {
+        if (rushLine != null) rushLine.SetActive(false);
     }
 
     private int AliveMinions()
@@ -408,6 +494,7 @@ public class LuciaBoss : MonoBehaviour
         defeated = true;
         fighting = false;
         StopAllCoroutines();
+        HideRushLine();
 
         // The ending runs on its own object, because fading her out can switch this one off.
         new GameObject("LuciaDefeat").AddComponent<Runner>().StartCoroutine(DefeatSequence());

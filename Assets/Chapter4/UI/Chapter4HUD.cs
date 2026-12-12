@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,10 @@ public class Chapter4HUD : MonoBehaviour
     [SerializeField] private Health playerHealth;
     [SerializeField] private MinionSpawner spawner;
 
+    [Header("Memory flash")]
+    [Tooltip("When someone says a line containing one of these, the screen flashes white and sepia.")]
+    [SerializeField] private string[] memoryPhrases = { "I remember every second" };
+
     [Header("Fill in when Lucia exists")]
     [SerializeField] private Health bossHealth;
     [SerializeField] private string bossName = "LUCIA";
@@ -31,6 +36,8 @@ public class Chapter4HUD : MonoBehaviour
     private Image flash;
     private Text kitCount;
     private HealKitBag bag;
+    private Image screenFlash;
+    private Coroutine flashRoutine;
 
     private float flashTimer;
     private float shownPlayer = 1f;
@@ -50,6 +57,11 @@ public class Chapter4HUD : MonoBehaviour
         // Screen flash goes first so it sits behind the panels.
         flash = UIBuilder.CreateImage("DamageFlash", root, new Color(0f, 0f, 0f, 0f));
         UIBuilder.Stretch(flash.rectTransform, Vector2.zero, Vector2.zero);
+
+        // A second overlay for memory and boss flashes.
+        screenFlash = UIBuilder.CreateImage("ScreenFlash", root, new Color(1f, 1f, 1f, 0f));
+        UIBuilder.Stretch(screenFlash.rectTransform, Vector2.zero, Vector2.zero);
+        screenFlash.raycastTarget = false;
 
         // Player status panel
         Image status = Panel("PlayerStatusPanel", root, new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(440f, 100f));
@@ -98,6 +110,20 @@ public class Chapter4HUD : MonoBehaviour
         Text kitHint = UIBuilder.CreateText("KitHint", kitPanel.transform, 22, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.4f));
         kitHint.text = "[H] HEAL";
         Anchored(kitHint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -72f), new Vector2(190f, 26f));
+
+        // Controls hint, bottom right.
+        Image controls = UIBuilder.CreateImage("ControlsHintPanel", root, PanelColor);
+        RectTransform cr = controls.rectTransform;
+        cr.anchorMin = cr.anchorMax = cr.pivot = new Vector2(1f, 0f);
+        cr.anchoredPosition = new Vector2(-20f, 20f);
+        cr.sizeDelta = new Vector2(620f, 84f);
+        Outline controlsOutline = controls.gameObject.AddComponent<Outline>();
+        controlsOutline.effectColor = PanelOutline;
+        controlsOutline.effectDistance = new Vector2(1.5f, -1.5f);
+
+        Text controlsText = UIBuilder.CreateText("ControlsText", controls.transform, 24, TextAnchor.MiddleCenter, new Color(0.85f, 0.85f, 0.9f));
+        controlsText.text = "[A / D] Move    [Space] Jump    [J] Shoot\n[H] Heal    [Space] Next line";
+        UIBuilder.Stretch(controlsText.rectTransform, new Vector2(10f, 6f), new Vector2(-10f, -6f));
     }
 
     private void Start()
@@ -116,16 +142,76 @@ public class Chapter4HUD : MonoBehaviour
             if (bag == null) bag = playerHealth.gameObject.AddComponent<HealKitBag>();
         }
         if (bossHealth != null) ShowBossBar();
+
+        if (DialogueUI.Instance != null) DialogueUI.Instance.LineShown += OnLineShown;
+
+        if (FindAnyObjectByType<FountainAmbience>() == null)
+        {
+            new GameObject("FountainAmbience").AddComponent<FountainAmbience>();
+        }
     }
 
     private void OnDestroy()
     {
+        if (DialogueUI.Instance != null) DialogueUI.Instance.LineShown -= OnLineShown;
         if (playerHealth != null) playerHealth.Damaged -= OnPlayerDamaged;
     }
 
     private void OnPlayerDamaged(int amount)
     {
         flashTimer = 0.28f;
+    }
+
+    private void OnLineShown(DialogueLine line)
+    {
+        if (line.text == null) return;
+        foreach (string phrase in memoryPhrases)
+        {
+            if (!string.IsNullOrEmpty(phrase) && line.text.Contains(phrase))
+            {
+                MemoryFlash();
+                return;
+            }
+        }
+    }
+
+    // White flash that fades through sepia, like a memory coming back.
+    public void MemoryFlash()
+    {
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(MemoryFlashRoutine());
+    }
+
+    // A quick coloured flash, e.g. red when Lucia reaches half health.
+    public void FlashScreen(Color color, float seconds)
+    {
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(SimpleFlashRoutine(color, seconds));
+    }
+
+    private IEnumerator MemoryFlashRoutine()
+    {
+        Color sepia = new Color(0.62f, 0.46f, 0.3f);
+        for (float t = 0f; t < 1.1f; t += Time.unscaledDeltaTime)
+        {
+            float k = t / 1.1f;
+            float alpha = k < 0.1f ? k / 0.1f * 0.9f : 0.9f * Mathf.Pow(1f - (k - 0.1f) / 0.9f, 2f);
+            Color c = Color.Lerp(Color.white, sepia, Mathf.Clamp01(k * 2.5f));
+            screenFlash.color = new Color(c.r, c.g, c.b, alpha);
+            yield return null;
+        }
+        screenFlash.color = new Color(1f, 1f, 1f, 0f);
+    }
+
+    private IEnumerator SimpleFlashRoutine(Color color, float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            float k = 1f - t / seconds;
+            screenFlash.color = new Color(color.r, color.g, color.b, 0.7f * k * k);
+            yield return null;
+        }
+        screenFlash.color = new Color(1f, 1f, 1f, 0f);
     }
 
     // ---------- Things you can call from UnityEvents ----------
