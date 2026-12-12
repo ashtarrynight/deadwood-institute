@@ -55,8 +55,13 @@ public class LuciaBoss : MonoBehaviour
     [Header("Turning others on you")]
     [SerializeField] private GameObject[] minionPrefabs;
     [SerializeField] private Vector2 summonEvery = new Vector2(15f, 20f);
-    [SerializeField] private int summonCount = 2;
-    [SerializeField] private int maxMinionsAlive = 4;
+    [Tooltip("How many groups appear each time she summons.")]
+    [SerializeField] private int groupsPerSummon = 3;
+    [SerializeField] private int minionsPerGroup = 3;
+    [Tooltip("She won't summon while this many of her ghouls are still alive.")]
+    [SerializeField] private int maxMinionsAlive = 9;
+    [Tooltip("She stops and raises her arm for this long while the ghouls rise.")]
+    [SerializeField] private float summonPause = 1.5f;
 
     [Header("When she is below half health")]
     [SerializeField] private float enrageSpeedUp = 1.3f;
@@ -84,6 +89,7 @@ public class LuciaBoss : MonoBehaviour
     private float startY;
     private int facing = 1;
     private float nextSummon;
+    private bool summonDue;
     private bool Enraged => health.CurrentHealth * 2 <= health.MaxHealth;
     private float Speed => Enraged ? enrageSpeedUp : 1f;
     private bool PlayerAlive => playerHealth != null && !playerHealth.IsDead;
@@ -160,6 +166,16 @@ public class LuciaBoss : MonoBehaviour
         while (fighting && !defeated && PlayerAlive)
         {
             FacePlayer();
+
+            // Summoning happens between attacks, never in the middle of one.
+            if (summonDue && AliveMinions() < maxMinionsAlive)
+            {
+                summonDue = false;
+                yield return Summon();
+                if (defeated || !PlayerAlive) yield break;
+                FacePlayer();
+            }
+
             float gap = Gap();
 
             if (gap <= meleeRange) yield return Melee();
@@ -191,7 +207,7 @@ public class LuciaBoss : MonoBehaviour
         if (Time.time >= nextSummon)
         {
             nextSummon = Time.time + Random.Range(summonEvery.x, summonEvery.y);
-            Summon();
+            summonDue = true;
         }
     }
 
@@ -297,20 +313,66 @@ public class LuciaBoss : MonoBehaviour
         }
     }
 
-    private void Summon()
+    private int AliveMinions()
     {
-        minions.RemoveAll(m => m == null);
-        if (minionPrefabs == null || minionPrefabs.Length == 0) return;
-
-        for (int i = 0; i < summonCount && minions.Count < maxMinionsAlive; i++)
+        int count = 0;
+        foreach (GameObject m in minions)
         {
-            float side = i % 2 == 0 ? -1f : 1f;
-            float x = Mathf.Clamp(transform.position.x + side * Random.Range(3f, 5f), levelLeft, levelRight);
-            GameObject prefab = minionPrefabs[Random.Range(0, minionPrefabs.Length)];
-            minions.Add(Instantiate(prefab, new Vector3(x, player.position.y + 0.2f, 0f), Quaternion.identity));
+            if (m != null && (!m.TryGetComponent(out Health h) || !h.IsDead)) count++;
+        }
+        return count;
+    }
+
+    // She stops, raises her arm, and the ghouls rise in groups while she does.
+    private IEnumerator Summon()
+    {
+        if (minionPrefabs == null || minionPrefabs.Length == 0) yield break;
+
+        Warn();
+        if (anim != null) anim.PoseSwipe(2);   // arm raised
+
+        float groupGap = summonPause / (groupsPerSummon + 1);
+        float elapsed = 0f;
+        int group = 0;
+
+        while (elapsed < summonPause && !defeated && PlayerAlive)
+        {
+            // Dark red glow while she calls them.
+            float pulse = 0.5f + 0.5f * Mathf.Sin(elapsed * 14f);
+            Tint(Color.Lerp(Color.white, new Color(1f, 0.35f, 0.35f), pulse));
+
+            if (group < groupsPerSummon && elapsed >= groupGap * (group + 1))
+            {
+                SpawnGroup(group);
+                group++;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
         }
 
-        HitPopups.SpawnSparks(transform.position + Vector3.up * 2f, new Color(0.75f, 0.25f, 0.95f), 12);
+        // In case the pause was shorter than the groups needed.
+        while (group < groupsPerSummon && !defeated) SpawnGroup(group++);
+
+        if (!defeated) Tint(Color.white);
+        if (anim != null) anim.PlayIdle();
+    }
+
+    private void SpawnGroup(int group)
+    {
+        // Groups appear alternately on her left and right, further out each time.
+        minions.RemoveAll(m => m == null);
+        float side = group % 2 == 0 ? -1f : 1f;
+        float centre = transform.position.x + side * (3.5f + group * 1.6f);
+
+        for (int i = 0; i < minionsPerGroup && AliveMinions() < maxMinionsAlive; i++)
+        {
+            float x = Mathf.Clamp(centre + (i - (minionsPerGroup - 1) * 0.5f) * 1.1f, levelLeft, levelRight);
+            GameObject prefab = minionPrefabs[Random.Range(0, minionPrefabs.Length)];
+            Vector3 at = new Vector3(x, player.position.y + 0.2f, 0f);
+            minions.Add(Instantiate(prefab, at, Quaternion.identity));
+            HitPopups.SpawnSparks(at + Vector3.up * 0.3f, new Color(0.6f, 0.05f, 0.1f), 8);
+        }
     }
 
     // ---------- Taking damage and dying ----------
