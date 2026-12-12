@@ -16,6 +16,23 @@ public class CameraFollow : MonoBehaviour
     private Camera cam;
     private float velocityX;
 
+    // The opening scene switches the camera off while Tsareena walks in.
+    public bool Paused { get; set; }
+
+    // Puts the camera exactly where it would be for a player standing at this X.
+    public void SnapTo(float playerX)
+    {
+        if (cam == null) cam = GetComponent<Camera>();
+
+        float halfWidth = cam.orthographicSize * cam.aspect;
+        float minX = levelLeft + halfWidth;
+        float maxX = levelRight - halfWidth;
+        float goalX = minX > maxX ? (levelLeft + levelRight) / 2f : Mathf.Clamp(playerX, minX, maxX);
+
+        transform.position = new Vector3(goalX, transform.position.y, transform.position.z);
+        velocityX = 0f;
+    }
+
     private void Awake()
     {
         cam = GetComponent<Camera>();
@@ -24,7 +41,7 @@ public class CameraFollow : MonoBehaviour
     // LateUpdate runs after the player has moved, which avoids jitter.
     private void LateUpdate()
     {
-        if (target == null) return;
+        if (target == null || Paused) return;
 
         float halfWidth = cam.orthographicSize * cam.aspect;
         float minX = levelLeft + halfWidth;

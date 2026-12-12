@@ -11,6 +11,12 @@ public class ChapterBanner : MonoBehaviour
     [SerializeField] private float stay = 1.8f;
     [SerializeField] private float fadeOut = 0.8f;
 
+    [Header("Tsareena walks in from the left during the first line")]
+    [SerializeField] private bool walkIn = true;
+    [SerializeField] private float walkSeconds = 5f;
+    [Tooltip("How far past the left edge of the screen she starts, so she is hidden.")]
+    [SerializeField] private float startMargin = 3f;
+
     [Header("Plays once the banner has faded out")]
     [SerializeField] private DialogueLine[] openingLines =
     {
@@ -30,6 +36,46 @@ public class ChapterBanner : MonoBehaviour
         // opening dialogue are done.
         DialogueUI ui = DialogueUI.Instance;
         if (ui != null) ui.Hold();
+
+        // Tsareena starts out of sight, off the left edge of the screen.
+        Transform player = null;
+        Vector3 finalPosition = Vector3.zero;
+        float startX = 0f;
+        CameraFollow follow = null;
+        Rigidbody2D body = null;
+        Animator animator = null;
+        PlayerAnimation playerAnimation = null;
+
+        PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
+        follow = FindAnyObjectByType<CameraFollow>();
+        if (walkIn && movement != null && follow != null && Camera.main != null)
+        {
+            player = movement.transform;
+            finalPosition = player.position;
+
+            // The camera stays where it will be at the end, so she can walk into the picture.
+            follow.SnapTo(finalPosition.x);
+            follow.Paused = true;
+
+            Camera cam = Camera.main;
+            startX = cam.transform.position.x - cam.orthographicSize * cam.aspect - startMargin;
+
+            body = player.GetComponent<Rigidbody2D>();
+            if (body != null)
+            {
+                body.linearVelocity = Vector2.zero;
+                body.simulated = false;   // no physics while she is moved by hand
+            }
+
+            animator = player.GetComponent<Animator>();
+            playerAnimation = player.GetComponent<PlayerAnimation>();
+            if (playerAnimation != null) playerAnimation.enabled = false;   // it would force the idle pose
+
+            Vector3 scale = player.localScale;
+            player.localScale = new Vector3(Mathf.Abs(scale.x), scale.y, scale.z);   // facing right
+            player.position = new Vector3(startX, finalPosition.y, finalPosition.z);
+            if (animator != null) animator.SetFloat("Speed", 0f);
+        }
 
         Canvas canvas = UIBuilder.CreateCanvas("ChapterBannerCanvas", 90);
         canvas.transform.SetParent(transform, false);
@@ -74,12 +120,60 @@ public class ChapterBanner : MonoBehaviour
 
         // Then the opening dialogue.
         yield return new WaitForSecondsRealtime(0.3f);
+        bool walking = player != null;
+        if (walking) StartCoroutine(Walk(player, startX, finalPosition, animator, () => walking = false));
+
         if (ui != null && openingLines != null && openingLines.Length > 0)
         {
-            yield return ui.Play(openingLines);
+            // The first line plays while she walks. The rest wait until she has arrived.
+            DialogueLine[] first = { openingLines[0] };
+            yield return ui.Play(first);
+
+            while (walking) yield return null;
+
+            if (openingLines.Length > 1)
+            {
+                DialogueLine[] rest = new DialogueLine[openingLines.Length - 1];
+                System.Array.Copy(openingLines, 1, rest, 0, rest.Length);
+                yield return ui.Play(rest);
+            }
+        }
+        else
+        {
+            while (walking) yield return null;
+        }
+
+        // Give her back to the game.
+        if (player != null)
+        {
+            player.position = finalPosition;
+            if (body != null)
+            {
+                body.position = finalPosition;
+                body.linearVelocity = Vector2.zero;
+                body.simulated = true;
+            }
+            if (playerAnimation != null) playerAnimation.enabled = true;
+            follow.Paused = false;
         }
 
         // Now the chapter starts.
         if (ui != null) ui.Release();
+    }
+
+    // Walks her in on a fixed timer. Uses real time, because the game is frozen.
+    private IEnumerator Walk(Transform player, float fromX, Vector3 to, Animator animator, System.Action done)
+    {
+        for (float t = 0f; t < walkSeconds; t += Time.unscaledDeltaTime)
+        {
+            float k = t / walkSeconds;   // steady, slow walk
+            player.position = new Vector3(Mathf.Lerp(fromX, to.x, k), to.y, to.z);
+            if (animator != null) animator.SetFloat("Speed", 4f);
+            yield return null;
+        }
+
+        player.position = to;
+        if (animator != null) animator.SetFloat("Speed", 0f);
+        done();
     }
 }
