@@ -6,10 +6,18 @@ using UnityEngine.UI;
 // Put this on any empty GameObject (for example one named "ChapterBanner"). Edit the title in the Inspector.
 public class ChapterBanner : MonoBehaviour
 {
-    [SerializeField] private string title = "CHAPTER 4 — THE WATER FOUNTAIN";
+    [SerializeField] private string title = "CHAPTER 4 — WATER FOUNTAIN";
     [SerializeField] private float fadeIn = 0.6f;
     [SerializeField] private float stay = 1.8f;
     [SerializeField] private float fadeOut = 0.8f;
+
+    [Header("Plays once the banner has faded out")]
+    [SerializeField] private DialogueLine[] openingLines =
+    {
+        new DialogueLine(Speaker.Narrator, "Tsareena slowly walks down the hallway, still tired and thirsty."),
+        new DialogueLine(Speaker.Tsareena, "I'm so thirsty... Wait. The water fountain. I remember where it is."),
+        new DialogueLine(Speaker.Narrator, "Suddenly, she remembers. She heads toward the fountain.")
+    };
 
     private void Start()
     {
@@ -58,5 +66,12 @@ public class ChapterBanner : MonoBehaviour
         }
 
         Destroy(canvas.gameObject);
+
+        // Then the opening dialogue.
+        yield return new WaitForSecondsRealtime(0.3f);
+        if (DialogueUI.Instance != null && openingLines != null && openingLines.Length > 0)
+        {
+            yield return DialogueUI.Instance.Play(openingLines);
+        }
     }
 }

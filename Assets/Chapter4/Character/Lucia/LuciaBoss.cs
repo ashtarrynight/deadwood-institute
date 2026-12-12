@@ -62,6 +62,8 @@ public class LuciaBoss : MonoBehaviour
     [SerializeField] private int maxMinionsAlive = 9;
     [Tooltip("She stops and raises her arm for this long while the ghouls rise.")]
     [SerializeField] private float summonPause = 1.5f;
+    [Tooltip("Exactly 1 out of every this many summoned ghouls drops a health kit.")]
+    [SerializeField] private int healDropEvery = 4;
 
     [Header("When she is below half health")]
     [SerializeField] private float enrageSpeedUp = 1.3f;
@@ -90,6 +92,8 @@ public class LuciaBoss : MonoBehaviour
     private int facing = 1;
     private float nextSummon;
     private bool summonDue;
+    private int dropCounter;
+    private int dropLucky;
     private bool Enraged => health.CurrentHealth * 2 <= health.MaxHealth;
     private float Speed => Enraged ? enrageSpeedUp : 1f;
     private bool PlayerAlive => playerHealth != null && !playerHealth.IsDead;
@@ -370,7 +374,16 @@ public class LuciaBoss : MonoBehaviour
             float x = Mathf.Clamp(centre + (i - (minionsPerGroup - 1) * 0.5f) * 1.1f, levelLeft, levelRight);
             GameObject prefab = minionPrefabs[Random.Range(0, minionPrefabs.Length)];
             Vector3 at = new Vector3(x, player.position.y + 0.2f, 0f);
-            minions.Add(Instantiate(prefab, at, Quaternion.identity));
+            GameObject minion = Instantiate(prefab, at, Quaternion.identity);
+            minions.Add(minion);
+
+            // One in every four drops a health kit (in a random spot of each four).
+            if (healDropEvery > 0)
+            {
+                if (dropCounter % healDropEvery == 0) dropLucky = Random.Range(0, healDropEvery);
+                if (dropCounter % healDropEvery == dropLucky) minion.AddComponent<HealDrop>();
+                dropCounter++;
+            }
             HitPopups.SpawnSparks(at + Vector3.up * 0.3f, new Color(0.6f, 0.05f, 0.1f), 8);
         }
     }
@@ -407,7 +420,9 @@ public class LuciaBoss : MonoBehaviour
         // Every ghoul she turned collapses with her.
         foreach (GameObject m in minions)
         {
-            if (m != null && m.TryGetComponent(out Health h)) h.TakeDamage(999);
+            if (m == null) continue;
+            if (m.TryGetComponent(out HealDrop drop)) drop.cancelled = true;   // no kits when she falls
+            if (m.TryGetComponent(out Health h)) h.TakeDamage(999);
         }
 
         // Stagger and fade.

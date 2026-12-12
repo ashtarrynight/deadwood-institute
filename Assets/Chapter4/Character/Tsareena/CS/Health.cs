@@ -32,6 +32,16 @@ public class Health : MonoBehaviour
         current = maxHealth;
     }
 
+    public bool IsFull => current >= maxHealth;
+
+    public void Heal(int amount)
+    {
+        if (amount <= 0 || IsDead || IsFull) return;
+        current = Mathf.Min(maxHealth, current + amount);
+        HitPopups.ShowText(transform.position + Vector3.up * 5.2f, "+" + amount + " HP", new Color(0.35f, 1f, 0.55f), 1.1f);
+        HitPopups.SpawnSparks(transform.position + Vector3.up * 2.5f, new Color(0.3f, 1f, 0.5f), 8);
+    }
+
     public void TakeDamage(int amount)
     {
         if (IsDead) return;

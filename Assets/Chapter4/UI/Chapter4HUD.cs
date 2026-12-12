@@ -29,6 +29,8 @@ public class Chapter4HUD : MonoBehaviour
     private Text bossNameText;
     private RectTransform bossFill;
     private Image flash;
+    private Text kitCount;
+    private HealKitBag bag;
 
     private float flashTimer;
     private float shownPlayer = 1f;
@@ -38,6 +40,9 @@ public class Chapter4HUD : MonoBehaviour
 
     private void Awake()
     {
+        // The chapter banner and its opening dialogue start with the HUD, nothing to add by hand.
+        if (GetComponent<ChapterBanner>() == null) gameObject.AddComponent<ChapterBanner>();
+
         Canvas canvas = UIBuilder.CreateCanvas("HUDCanvas", 90);
         canvas.transform.SetParent(transform, false);
         Transform root = canvas.transform;
@@ -70,6 +75,29 @@ public class Chapter4HUD : MonoBehaviour
         Anchored(bossNameText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -6f), new Vector2(640f, 40f));
         bossFill = Bar(boss.transform, new Vector2(20f, 14f), new Vector2(600f, 24f), new Color(0.7f, 0.15f, 0.8f));
         bossPanel.SetActive(false);
+
+        // Health kit counter, top right: [cross] 2  [H] HEAL
+        Image kitPanel = UIBuilder.CreateImage("KitPanel", root, PanelColor);
+        RectTransform kp = kitPanel.rectTransform;
+        kp.anchorMin = kp.anchorMax = kp.pivot = new Vector2(1f, 1f);
+        kp.anchoredPosition = new Vector2(-20f, -20f);
+        kp.sizeDelta = new Vector2(190f, 100f);
+        Outline kitOutline = kitPanel.gameObject.AddComponent<Outline>();
+        kitOutline.effectColor = PanelOutline;
+        kitOutline.effectDistance = new Vector2(1.5f, -1.5f);
+
+        Image icon = UIBuilder.CreateImage("KitIcon", kitPanel.transform, Color.white);
+        icon.sprite = HealKit.CrossSprite;
+        icon.preserveAspect = true;
+        Anchored(icon.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(60f, 60f));
+
+        kitCount = UIBuilder.CreateText("KitCount", kitPanel.transform, 44, TextAnchor.MiddleLeft, new Color(0.35f, 1f, 0.55f));
+        kitCount.fontStyle = FontStyle.Bold;
+        Anchored(kitCount.rectTransform, new Vector2(0f, 1f), new Vector2(90f, -14f), new Vector2(90f, 64f));
+
+        Text kitHint = UIBuilder.CreateText("KitHint", kitPanel.transform, 22, TextAnchor.MiddleCenter, new Color(1f, 0.82f, 0.4f));
+        kitHint.text = "[H] HEAL";
+        Anchored(kitHint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -72f), new Vector2(190f, 26f));
     }
 
     private void Start()
@@ -81,7 +109,12 @@ public class Chapter4HUD : MonoBehaviour
         }
         if (spawner == null) spawner = FindAnyObjectByType<MinionSpawner>();
 
-        if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
+        if (playerHealth != null)
+        {
+            playerHealth.Damaged += OnPlayerDamaged;
+            bag = playerHealth.GetComponent<HealKitBag>();
+            if (bag == null) bag = playerHealth.gameObject.AddComponent<HealKitBag>();
+        }
         if (bossHealth != null) ShowBossBar();
     }
 
@@ -141,6 +174,7 @@ public class Chapter4HUD : MonoBehaviour
             SetFill(bossFill, shownBoss);
         }
 
+        if (bag != null) kitCount.text = bag.Count.ToString();
         objectiveText.text = ObjectiveLine();
         UpdateFlash(dt);
     }

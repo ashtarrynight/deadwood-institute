@@ -1593,7 +1593,7 @@ MonoBehaviour:
     - speaker: 3
       text: Tired and thirsty, Tsareena finally reaches the water fountain.
     - speaker: 0
-      text: I remember this place. I knew exactly where it was.
+      text: Cold... and I knew exactly where to find it. Why do I know this place so well?
     - speaker: 3
       text: She drinks. The water is cold. Across the fountain, a girl is already watching her.
     onStart:
